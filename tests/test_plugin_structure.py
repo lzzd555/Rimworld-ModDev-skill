@@ -171,6 +171,7 @@ class PluginStructureTest(unittest.TestCase):
         art = SKILLS / "rimworld-art"
         expected = {
             "apparel-alignment.md",
+            "blender-sprites.md",
             "render-space.md",
             "image-sources.md",
             "gfx-batch.md",
@@ -181,6 +182,7 @@ class PluginStructureTest(unittest.TestCase):
             {path.name for path in (art / "references").glob("*.md")},
         )
         skill = (art / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("(references/blender-sprites.md)", skill)
         apparel = (art / "references/apparel-alignment.md").read_text(
             encoding="utf-8"
         )

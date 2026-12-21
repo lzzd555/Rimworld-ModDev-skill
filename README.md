@@ -183,6 +183,8 @@ python <当前rimworld-debug目录>/scripts/content_load.py check --root <mod根
 
 ## 工具与资源准备
 
+制作或修改行走图时，只有游戏中仅显示一个朝向的行走图免问 Blender。多方向行走图即使只改一张侧面图，`rimworld-art` 也会先询问本批要直接画 2D 还是用 [Blender 灰模](skills/rimworld-art/references/blender-sprites.md)。已指定方式就不重复询问。两种方式都必须用成稿[检查整组方向一致性](skills/rimworld-art/references/gfx-batch.md#多方向行走图必查)。
+
 普通图标、物件、建筑、UI 或单张贴图按普通美术流程处理；批量换款、多方向或需要地图图和菜单图标配套时，进入 [GFX 批量流程](skills/rimworld-art/references/gfx-batch.md)。Apparel、穿戴图或身体覆盖层必须先制作身体加服装的合成基准，再检查身体锚点和遮挡。坐标、render layer 和 shader 是三个独立检查，不能用其中一个检查代替另外两个。验收还要分别记录 source、文件、绑定/同步和 game 状态；没有实际工具输出以及后续绑定证据，不能宣称生成文件成功或视觉完成。
 
 声音任务由 [rimworld-sound](skills/rimworld-sound/SKILL.md) 处理：先确认事件、材质、尺度和阶段时长，再制作试听样稿；循环必须验证首尾无缝，动画同步不能用变调伪造任意持续时间；文件响度、SoundDef 音量和游戏内听感分别检查。没有真实音频工具或实际试听产物时只停在 brief/缺口，不冒充音效完成。
