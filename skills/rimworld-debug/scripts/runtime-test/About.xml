@@ -1,0 +1,7 @@
+<ModMetaData>
+  <name>Local regression probe</name>
+  <author>Local</author>
+  <packageId>local.moddev.probe</packageId>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <description>Temporary test component for a single isolated session.</description>
+</ModMetaData>

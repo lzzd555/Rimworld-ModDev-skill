@@ -1,6 +1,6 @@
 ---
 name: rimworld-17-mod
-description: 制作或修改明确面向 RimWorld 1.7 的 mod：Def、C#、系统/界面或上游整合，使用 1.7 配置与接口证据。
+description: 制作或修改明确面向 RimWorld 1.7 的 mod：Def、C#、剧情/界面、资源检索或上游整合，使用 1.7 配置与接口证据。
 ---
 
 # RimWorld 1.7 制作
@@ -12,4 +12,6 @@ description: 制作或修改明确面向 RimWorld 1.7 的 mod：Def、C#、系�
 3. 查询只展开相关 1.7 接口/模板/用法；实际引用 Harmony 时核对该版本真实 DLL 的规则。原始 XML、运行时 Def、源码/DLL 各自记录证据。
 4. 输出与引用绑定目标，实际游戏触发/生命周期未测则明确未验证。只改任务范围，修改接口后检查配置与消费者。
 
-多个独立取证、功能或审查块主动按 [并行分工](../rimworld-mod/references/parallel-work.md) 交给可用且获授权的子 agent，主 agent 统一处理取舍与合并。共享参考缺失是安装问题，应完整安装选定 Basic/Image 包；不生成手写副本或再次调用通用路由。
+按任务选读[资源检索与联动](../rimworld-mod/references/resource-discovery.md)、[分支对话](../rimworld-mod/references/dialogue.md)、[界面原型](../rimworld-mod/references/ui-prototype.md)或[行为边界](../rimworld-mod/references/mechanics.md#行为边界与恢复)。
+
+多个独立取证、功能或审查块主动按 [并行分工](../rimworld-mod/references/parallel-work.md) 交给可用且获授权的子 agent，主 agent 统一处理取舍与合并。共享参考缺失是安装问题，应完整安装统一插件 rimworld-moddev；不生成手写副本或再次调用通用路由。

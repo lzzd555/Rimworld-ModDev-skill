@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>RimWorld · 离线试穿</title>
+<style>
+:root{color-scheme:dark;accent-color:#edbf7b;font:15px system-ui;background:#161c24;color:#e6ecf0}
+body{margin:3% auto;padding:0 4%;max-width:1500px} h1{font-size:1.6rem;margin:0} p,small{color:#abbace}
+header,nav,label,aside{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between} nav{padding:14px 0;border-block:1px solid #37404d}
+select,button{padding:.55rem;border-radius:6px;background:#252f3e;color:inherit;border:1px solid #485265}
+aside{margin:1rem 0}aside label{background:#232b37;padding:8px;border-radius:6px;gap:5px}
+aside input[type=range]{width:82px} main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px}
+figure{margin:0;border:1px solid #394454;background:#232b37;border-radius:8px;overflow:hidden}
+canvas,#frame{display:block;width:100%;background:repeating-conic-gradient(#333f4d 0 25%,#3b4959 0 50%) 0 0/22px 22px}
+figcaption{padding:12px;text-align:center;color:#edbf7b} #frame{max-width:550px;margin:auto}details{margin-top:18px}
+summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}#error{color:#ffb19a}
+</style>
+<header><h1>装备试穿</h1><small>本地离线预览 · 含参考素材，勿分发</small></header>
+<p id="source"></p>
+<nav><label>组合<select id="variant"></select></label><label>方向<select id="direction"><option>全部</option></select></label>
+<label>显示宽度<input type="range" min="48" max="720" value="340" id="width"><output id="px"></output></label>
+<button id="reset">重置图层</button></nav>
+<p id="error" role="alert"></p><aside id="controls"></aside><main></main>
+<details id="orbit" hidden><summary>旋转序列 · 独立渲染，不随图层改变</summary>
+<img id="frame" alt="模型旋转视角"><label>角度<input type="range" id="angle" min="0" value="0"></label></details>
+<details><summary>查看图层顺序、变换与 PNG 哈希</summary><pre></pre></details>
+<script id="data" type="application/json">/* BUNDLE */</script>
+<script>
+"use strict";
+const $ = selector => document.querySelector(selector);
+const {size,directions,variants,assets} = JSON.parse($("#data").textContent);
+const names = {common:"",new:"新版 · ",old:"旧版 · ",gray:"灰模 · "};
+const variant = () => variants[$("#variant").selectedIndex];
+const title = layer => names[layer.group]+layer.name;
+const images = new Map(), controls = new Map();
+const id = layer => JSON.stringify([layer.group,layer.name]);
+const src = key => "data:image/png;base64,"+assets[key];
+let revision = 0;
+function image(key) {
+  if (!images.has(key)) {
+    const img = new Image();
+    img.src = src(key);
+    images.set(key,img.decode().then(()=>img));
+  }
+  return images.get(key);
+}
+async function draw() {
+  const generation = ++revision;
+  const selected = $("#direction").selectedIndex;
+  const figures = [];
+  $("#error").textContent = "";
+  try {
+    for (const [i,d] of directions.entries()) {
+      if (selected && selected !== i+1) continue;
+      const figure = document.createElement("figure"), canvas = document.createElement("canvas");
+      [canvas.width,canvas.height] = size;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      for (const layer of variant().views[d]) {
+        const [toggle,alpha] = controls.get(id(layer));
+        if (!toggle.checked) continue;
+        const img = await image(layer.key);
+        if (generation !== revision) return;
+        ctx.setTransform(...layer.matrix);
+        ctx.globalAlpha = Number(alpha.value)/100;
+        ctx.drawImage(img,0,0);
+      }
+      const caption = document.createElement("figcaption");
+      caption.textContent = d;
+      figure.append(canvas,caption);
+      figures.push(figure);
+    }
+    $("main").replaceChildren(...figures);
+  } catch (err) {
+    if (generation !== revision) return;
+    $("main").replaceChildren();
+    $("#error").textContent = "预览失败，请检查素材或画布尺寸。"+err;
+  }
+}
+function orbitFrame() {
+  $("#frame").src = src(variant().orbit[$("#angle").value]);
+}
+function setup() {
+  controls.clear();
+  $("#controls").replaceChildren();
+  const v = variant();
+  $("#source").textContent = v.evidence+" · "+size.join(" × ")+" px";
+  for (const layer of Object.values(v.views).flat()) {
+    if (controls.has(id(layer))) continue;
+    const toggle = document.createElement("input"), alpha = document.createElement("input");
+    toggle.type = "checkbox";
+    toggle.checked = !["old","gray"].includes(layer.group);
+    alpha.type = "range";
+    alpha.value = "100";
+    alpha.setAttribute("aria-label",title(layer)+"透明度");
+    toggle.onchange = alpha.oninput = draw;
+    const row = document.createElement("div"), label = document.createElement("label");
+    label.append(toggle,title(layer));
+    row.append(label,alpha);
+    $("#controls").append(row);
+    controls.set(id(layer),[toggle,alpha]);
+  }
+  $("#orbit").hidden = !v.orbit.length;
+  if (v.orbit.length) {
+    $("#angle").max = v.orbit.length-1;
+    $("#angle").value = 0;
+    orbitFrame();
+  }
+  $("pre").textContent = JSON.stringify(v.views,null,2);
+  draw();
+}
+function resize() {
+  const width = $("#width").value+"px";
+  $("#px").textContent = width;
+  $("main").style.gridTemplateColumns = "repeat(auto-fit,min("+width+",100%))";
+}
+variants.forEach(v=>$("#variant").add(new Option(v.name)));
+directions.forEach(d=>$("#direction").add(new Option(d)));
+$("#variant").onchange = $("#reset").onclick = setup;
+$("#direction").onchange = draw;
+$("#width").oninput = resize;
+$("#angle").oninput = orbitFrame;
+$("#frame").onerror = () => $("#error").textContent = "旋转帧无法解码";
+resize();
+setup();
+</script>
+</html>

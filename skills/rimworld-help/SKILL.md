@@ -15,6 +15,7 @@ description: 引导首次接触 RimWorld mod 工具链的用户开始工作，�
 - 已有工作记录：按 [续作入口](../rimworld-mod/references/project-state.md) 判断继续/添加/调整/停止，核对文件与证据，恢复模式、确认与下一动作；只读相关部分，不每次重查。避免覆盖独立 mod 或套用示例身份。
 - 用户问需要提交什么：按当前目标给必要资源清单，读取 [资源分支](../rimworld-mod/references/assets.md)；区分已有素材、可起草文本、可复用和真正缺失，不让用户先猜尺寸、图形类或翻译键。只涉及补丁或数值时不要求整套美术资料。
 - 用户要生成或编辑普通图形：进入独立的 [美术技能](../rimworld-art/SKILL.md)，由它处理来源、规格、制作和视觉证据。
+- 查找已有物品或联动资源先做[资源溯源](../rimworld-mod/references/resource-discovery.md)。剧情对话和复杂窗口按[对话设计](../rimworld-mod/references/dialogue.md)及[交互原型](../rimworld-mod/references/ui-prototype.md)处理。要求实机回归时读[隔离测试](../rimworld-debug/references/runtime-testing.md)。
 - 用户要批量统一风格：进入 [美术技能](../rimworld-art/SKILL.md) 的批量 GFX 路线，先锁定基准稿和消费者映射。
 - 用户要 Apparel/穿戴图：进入 [美术技能](../rimworld-art/SKILL.md) 的 Apparel 对位路线，准备身体基准和交接证据。
 - 用户要动画或图层敏感渲染：进入 [美术技能](../rimworld-art/SKILL.md) 的渲染空间路线，绑定修改仍交回 rimworld-mod。

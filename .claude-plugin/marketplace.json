@@ -10,7 +10,7 @@
     {
       "name": "rimworld-moddev",
       "source": "./",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "description": "RimWorld mod 开发、调试、发行与独立 rimworld-art/rimworld-sound 技能。",
       "keywords": ["rimworld", "mod", "skills", "art", "sound"]
     }

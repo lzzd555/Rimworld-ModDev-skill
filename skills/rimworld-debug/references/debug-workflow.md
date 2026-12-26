@@ -1,5 +1,7 @@
 # 公共排错过程
 
+条件加载与可选依赖问题按[资源溯源](../../rimworld-mod/references/resource-discovery.md)比较开关组合。需要复现流程、存读档或批量验证时使用[分级回归与隔离测试](runtime-testing.md)。
+
 先读取工程约定、用户表现与 [目标证据契约](../../rimworld-mod/references/version-data.md)，恢复 [检查点](../../rimworld-mod/references/project-state.md)。明确目标版本、复现、DLC/mod 顺序、当前产物和日志会话；详细方法见 [diagnosis.md](diagnosis.md)。已有具体授权和证据复用，不重做全部制作计划。
 
 1. 区分 XML/引用/程序集/Harmony/行为/存档/视觉/性能问题。

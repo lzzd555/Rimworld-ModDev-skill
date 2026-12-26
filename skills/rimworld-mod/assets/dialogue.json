@@ -1,0 +1,16 @@
+{
+  "languages": ["zh", "en"],
+  "scenes": {
+    "初次接触": {"start": "call", "flags": []},
+    "已读航海日志": {"start": "call", "flags": ["log"]}
+  },
+  "nodes": {
+    "call": {"speaker": "navigator", "text": {"zh":"信号越来越弱了。你能听见吗？", "en":"We're losing the signal. Can you hear me?"}, "next":"ask"},
+    "ask": {"speaker":"navigator", "text":{"zh":"我该往哪走？","en":"Where do I go?"}, "choices":[
+      {"text":{"zh":"沿着日志里的旧航线走。","en":"Follow the route in the log."}, "requires":"log", "to":"route"},
+      {"text":{"zh":"留在原地。","en":"Stay where you are."}, "to":"wait"}
+    ]},
+    "route":{"speaker":"navigator", "text":{"zh":"收到，我看到灯塔了。","en":"Copy. I see the beacon."}, "end":"signal"},
+    "wait":{"speaker":"navigator", "text":{"zh":"我会等你。","en":"I'll wait."}, "end":"standby"}
+  }
+}

@@ -4,7 +4,15 @@
 
 核心顺序是：**先确认用途与真实类型，再查模板和默认值；真正未定的玩法数值与资源才交给玩家或 CLI 决定。**
 
-当前版本为 **2.1.0**。统一插件支持按 1.6 / 1.7 分流制作、排错和迁移，并按任务调用资源与发行流程。发行可交给工坊发布技能，按已验收的发行目录上传；每次发布都提交完整页面（描述、按 About.xml 生成的前置段、必需项目与 DLC 依赖、语言槽），超 1MB 的主图/截图自动压缩同一张图。技能内容包含 AI 辅助编写；静态检查、编译、游戏内验证和上传结果分别记录。
+当前版本为 **2.2.0**。统一插件支持按 1.6 / 1.7 分流制作、排错和迁移，并按任务调用资源与发行流程。发行可交给工坊发布技能，按已验收的发行目录上传；每次发布都提交完整页面（描述、按 About.xml 生成的前置段、必需项目与 DLC 依赖、语言槽），超 1MB 的主图/截图自动压缩同一张图。技能内容包含 AI 辅助编写；静态检查、编译、游戏内验证和上传结果分别记录。
+
+## 2.2.0 的三个升级阶段
+
+1. **制作与预览**。穿戴图可[复用共享机体](skills/rimworld-art/references/blender-sprites.md)，分别核对外轮廓、内部比例、曲面和二维画风，并用[离线试穿](skills/rimworld-art/references/interactive-preview.md)切换图层。沿用画风仍需确认本批多方向素材的制作方式。复杂窗口支持[交互评审](skills/rimworld-mod/references/ui-prototype.md)和[分支对话预览](skills/rimworld-mod/references/dialogue.md)。任务按[玩家操作顺序](skills/rimworld-mod/references/quest-chain.md#跨章与乱序审查)检查触发、恢复与提示，限制能力前先划清[原版行为边界](skills/rimworld-mod/references/mechanics.md#行为边界与恢复)。
+2. **资源与兼容**。用[跨模组检索](skills/rimworld-mod/references/resource-discovery.md)追踪翻译、贴图、联动定义和引用风险。用[条件加载矩阵](skills/rimworld-debug/references/migration-content.md#5-可选依赖组合检查)读取 ModsConfig 副本并比较最多 5 个可选模组的 32 种开关组合。静态结果不执行游戏补丁。
+3. **隔离回归**。区分静态检查、离线模拟、游戏内断言、实际画面与操作。[测试工具](skills/rimworld-debug/references/runtime-testing.md)提供 RimWorld 1.7 / .NET 10 探针、独立存档副本和持久报告。1.6 保留人工验证。仅显式运行 run 才会临时部署并启动游戏。
+
+例如可直接要求「先做可点击对话，比较已读与未读线索」「查这件装备来自哪个包，关闭联动后还剩什么」「先编译测试探针，不开游戏」。工具用法及证据要求见各项链接。
 
 ## 统一安装；按任务调用
 
@@ -22,7 +30,7 @@
 | `rimworld-mod` / `rimworld-debug` | 版本未定、双版本或继续使用旧名称时的路由入口 |
 | `rimworld-release` | 核对成果、依赖与资源来源，生成本地发行目录、清单和收据 |
 | `rimworld-publish` | 用户授权后将经核验的发行目录连同完整工坊页面（描述、必需项目与 DLC 依赖）上传到 Steam；可用同一记录续传 |
-| `rimworld-art` | 普通美术、批量资源、Apparel 身体基准合成、渲染对位与视觉验收 |
+| `rimworld-art` | 行走图、可选 Blender 共享机体、交互试穿、普通美术、渲染对位与视觉验收 |
 | `rimworld-sound` | 音效设计、材质与尺度、制作/剪辑、动画同步、循环、响度与 SoundDef 契约 |
 
 ## 安装
@@ -160,7 +168,7 @@ python <当前rimworld-debug目录>/scripts/content_load.py check --root <mod根
 python <当前rimworld-debug目录>/scripts/content_load.py check --root <mod根> --target 1.7 --baseline-file <mod根>/.local/content-before.json
 ```
 
-它检查磁盘内容根、角色文件、命名Def差集和链接风险；条件组合、Assets.zip/ContentPacks、XML补丁执行与游戏行为分别留未验证，不能把静态通过当成已可玩。纯系统mod可以无Def，检查保留的是原功能所需内容。
+它检查磁盘内容根、角色文件、具名 Def 差集和链接风险。提供 `--active-mods ModsConfig.xml` 可计算已知的目录和顶层 Def 条件。缺少组合信息时保留候选。Assets.zip/ContentPacks、补丁执行和游戏行为仍需单独核验。纯系统 mod 可以没有 Def。
 
 ### 六种制作范围
 
@@ -213,7 +221,7 @@ python <当前rimworld-debug目录>/scripts/content_load.py check --root <mod根
 
 ## English quick start
 
-RimWorld ModDev Skill covers mod development, debugging, migration, art, sound and release for RimWorld 1.6 and 1.7. Version **2.1.0** provides 13 task-routed entries, including `rimworld-art` and `rimworld-sound`.
+RimWorld ModDev Skill covers mod development, debugging, migration, art, sound and release for RimWorld 1.6 and 1.7. Version **2.2.0** provides 13 task-routed entries, including `rimworld-art` and `rimworld-sound`.
 
 Install one `rimworld-moddev` plugin and call the entry that matches the task. Non-art workflows do not require image generation. For art, use an actually available image tool or user-provided assets; the skill does not supply that service.
 

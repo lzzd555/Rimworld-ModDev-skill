@@ -89,6 +89,12 @@ Renderer 在 draw time 使用的 offset、scale、Pack/Belt 或 head placement t
 
 任一受支持变体失败，整组不得标为对位通过。
 
+## 遮挡诊断
+
+先逐张查看原图透明区，再查实际渲染节点、方向可见性和排序。对头饰分别检查后发、头、前发、内衬和盔壳。按方向模拟替代顺序，分清素材缺口、锚点偏移与图层冲突。覆盖目标种族的不同头型、发型和已声明兼容的第三方扩展，记录测试范围；不要用发型编号推断资源变体。
+
+例如正面内衬压住鬓发时，先模拟内衬置于头后、盔壳保留在前发之上的效果，对比是否需要拆层或局部遮罩。优先检查现有节点与 XML 能否表达，不能满足时再交 `rimworld-mod` 评估代码。层值和左右镜像规则均以当前消费者为准。可用[交互试穿页](interactive-preview.md)比较各个组合。
+
 ## 7. 保存明确的 layer/order 证据
 
 每个相关方向都要记录目标 renderer 中的明确证据：消费者使用的层/模式、身体与 apparel 的前后顺序、相邻 outerwear 或 Pack/Belt 的顺序、body/head/apparel 的最终 offset 与 scale，以及对应的变换后合成图或游戏截图。像素位置不能替代 render layer 证据；South/North 顺序也不能仅凭 apparel 单图推断。未应用准确 placement transforms 的零偏移合成不能作为 renderer 证据。

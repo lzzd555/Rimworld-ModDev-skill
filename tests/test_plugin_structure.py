@@ -110,7 +110,11 @@ class PluginStructureTest(unittest.TestCase):
             with self.subTest(path=path):
                 manifest = read_json(path)
                 self.assertEqual("rimworld-moddev", manifest["name"])
-                self.assertEqual("2.1.0", manifest["version"])
+                self.assertEqual("2.2.0", manifest["version"])
+        for path in MARKETPLACES:
+            plugin = read_json(path)["plugins"][0]
+            if "version" in plugin:
+                self.assertEqual("2.2.0", plugin["version"])
 
     def test_platform_skill_paths_resolve_from_plugin_root(self):
         for platform in (".codex-plugin", ".cursor-plugin"):
@@ -175,6 +179,7 @@ class PluginStructureTest(unittest.TestCase):
             "render-space.md",
             "image-sources.md",
             "gfx-batch.md",
+            "interactive-preview.md",
             "visual-acceptance.md",
         }
         self.assertEqual(

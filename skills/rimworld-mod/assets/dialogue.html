@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>剧情分支评审</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eee9db;background:#121c21;font:16px/1.6 system-ui}
+main{max-width:54rem;margin:auto;display:grid;grid-template-rows:auto 1fr clamp(16rem,54dvh,29rem);height:100dvh;min-height:23rem;padding:1rem;gap:.75rem}
+nav,footer{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+button,select{font:inherit;cursor:pointer;color:inherit;background:#213238;border:1px solid #486364;padding:.3rem .8rem;border-radius:.35rem;max-width:100%;overflow-wrap:anywhere}
+button:hover,button:focus-visible{border-color:#9de3c5;background:#29564c}
+header{display:grid;align-content:center;text-align:center;color:#a2bcbd;overflow:auto}
+section,dialog{background:#19292f;border:1px solid #3a555d;border-radius:.7rem;padding:1rem;color:inherit}
+section{display:grid;grid-template-rows:auto 1fr auto;min-height:0}
+b{color:#f9cb80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}article{overflow:auto;overflow-wrap:anywhere}
+p{margin:.6rem 0;white-space:pre-wrap}article button{display:block;text-align:left;width:100%;margin:.5rem 0}
+dialog{width:min(42rem,90%);white-space:pre-wrap;overflow-wrap:anywhere}dialog::backdrop{background:#0009}
+</style>
+<main>
+<nav><select id="scene" aria-label="场景"></select><select id="lang" aria-label="语言"></select>
+<button id="restart">重播</button><button id="historyBtn">回顾</button></nav>
+<header>离线剧情预览 · 不写入游戏<br>切换场景查看条件选项</header>
+<section><b id="actor"></b><article><p id="line"></p><div id="options"></div></article>
+<footer><button id="skip">跳至选项</button><span id="status"></span></footer></section>
+</main>
+<dialog><form method="dialog"><button>关闭</button></form><p id="log"></p></dialog>
+<script id="graph" type="application/json">__GRAPH__</script>
+<script>
+const el=id=>document.getElementById(id), graph=JSON.parse(el("graph").textContent);
+const scene=el("scene"),lang=el("lang"),panel=document.querySelector("article");
+for(const name of Object.keys(graph.scenes)) scene.add(new Option(name,name));
+for(const code of graph.languages) lang.add(new Option(code,code));
+let key,historyLines,timer;
+function enter(id){
+  key=id;
+  historyLines.push(graph.nodes[id]);
+  draw();
+}
+function draw(){
+  clearInterval(timer);
+  const node=graph.nodes[key], line=el("line"), options=el("options");
+  const letters=Array.from(node.text[lang.value]);
+  el("actor").textContent=node.speaker;
+  el("status").textContent="";
+  panel.scrollTop=0;
+  options.replaceChildren();
+  line.textContent="";
+  function add(label,target,choice){
+    const btn=document.createElement("button");
+    btn.textContent=label;
+    btn.onclick=()=>{
+      if(choice) historyLines.push({speaker:"玩家",text:choice.text});
+      enter(target);
+    };
+    options.append(btn);
+  }
+  function finish(){
+    clearInterval(timer);
+    line.textContent=letters.join("");
+    line.onclick=null;
+    if("end" in node) el("status").textContent="结局 · "+node.end;
+    if("next" in node) add("继续",node.next);
+    const flags=graph.scenes[scene.value].flags||[];
+    for(const c of node.choices||[]) if(!("requires" in c)||flags.includes(c.requires))
+      add(c.text[lang.value], c.to, c);
+  }
+  line.onclick=finish;
+  let index=0;
+  timer=setInterval(()=>{line.textContent+=letters[index++];if(index>=letters.length) finish()},25);
+}
+function reset(){historyLines=[];enter(graph.scenes[scene.value].start)}
+el("skip").onclick=()=>{
+  const visited=new Set();
+  while("next" in graph.nodes[key]&&!visited.has(key)){
+    visited.add(key);
+    enter(graph.nodes[key].next);
+  }
+  el("line").click();
+};
+el("historyBtn").onclick=()=>{
+  el("log").textContent=historyLines.map(n=>n.speaker+" · "+n.text[lang.value]).join("\n\n");
+  document.querySelector("dialog").showModal();
+};
+scene.onchange=el("restart").onclick=reset;
+lang.onchange=draw;
+reset();
+</script></html>

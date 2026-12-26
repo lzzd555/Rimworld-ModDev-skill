@@ -44,8 +44,22 @@ python <当前rimworld-debug目录>/scripts/content_load.py check --root <mod根
 python <当前rimworld-debug目录>/scripts/content_load.py check --root <mod根> --target 1.7 --baseline-file <mod根>/.local/migration-content-before.json
 ```
 
-若原内容完整保留在旧目录，也可用`--baseline-target 1.6`比较当前磁盘两版；它不代替冻结基线。工具输出限量文件，可保存完整本地记录；无Python采用同样清单人工/本地查询。脚本不执行补丁、条件组合或ContentPacks解包，也不证明Class/CrossRef/资源或游戏行为成立。
+若原内容完整保留在旧目录，也可用 `--baseline-target 1.6` 比较当前磁盘两版。它沿用同一份启用列表，不能代替冻结基线。比较不同列表时先区分启用条件变化与迁移遗漏。无 Python 时用同样清单人工核对。
 
 缺失必保留的定义/角色、选错根、丢掉补丁/语言或重复程序集要回制作修复；更名、替换和用户接受删除应在保留清单中解释并另验功能，不静默消除差集。纯C#系统mod按原入口/配置验收，不强造Def。
 
 发行从最终干净包或独立解压目录再逐版核对内容根、关键Def、补丁、语言/资源及程序集，不用工作区可读的链接替ZIP背书。实际游戏确认代表性定义存在、获取与触发、原补丁效果/预期消费者；白名单/注册计数为0、Failed to find或空引用要追加载链。只改About、只生成DLL、只无自身报错、只进菜单均不足以证明内容迁移完成。
+
+## 5. 可选依赖组合检查
+
+在技能目录运行。传入与目标环境匹配的启用列表，用 `check` 查看单一组合，用 `matrix` 逐一切换可选模组。两个命令都不修改列表或启动游戏。
+
+```sh
+python scripts/content_load.py check --root MyMod --target 1.7 --active-mods ModsConfig.xml
+python scripts/content_load.py matrix --root MyMod --target 1.7 --active-mods ModsConfig.xml --optional Author.Gear --optional Author.Genes --out MyMod/.local/compatibility.json
+```
+
+- 先核对 `baseMods`。每个 `--optional` 传一个 packageId，最多 5 个，即 32 组。矩阵固定其它启用项，比较每种组合与全部可选项关闭时的结果。不传列表时，`matrix` 用 Core、当前包与 About 直接依赖推测基础组合并标记 `inferredBase`，`check` 则保留未决条件。
+- 查看 `roots[].enabled` 及增减的 Def、文件和 `switchedFiles`（同一路径切换来源）。按 `Verse.ModLoadFolders`、`LoadFolder.ShouldLoad` 与 `LoadedModManager` 的 1.6.4871、1.7.5041 静态检查，逗号分隔的 `IfModActive` / `MayRequireAnyOf` 需任一启用，`IfModActiveAll` / `MayRequire` 需全部启用，`IfModNotActive` 需全部关闭。多个条件同时成立才选取。无法解析的条件保留为候选。
+- 缺少已声明的直接依赖或本包出现重复具名 Def 会报错。补充定义随联动模组启用而消失时，核对上游能否接替、继承值是否一致、贴图及配方是否仍可用。不要因本包少了几个 Def 就断定丢失。
+- `passed` 只表示未检测到静态错误。结合 `warnings` 和 `unverified` 查看缺口。`--limit` 限制终端样例，`--out` 保存完整差异到包内未占用的记录路径，发行时排除。工具只检查该目录和顶层 Def 条件，未运行 XML 补丁、继承、交叉引用、内容包解包或 C#，仍需在关键组合下实测实际使用路径和读档。
