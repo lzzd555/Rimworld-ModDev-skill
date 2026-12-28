@@ -30,7 +30,7 @@
 | `rimworld-mod` / `rimworld-debug` | 版本未定、双版本或继续使用旧名称时的路由入口 |
 | `rimworld-release` | 核对成果、依赖与资源来源，生成本地发行目录、清单和收据 |
 | `rimworld-publish` | 用户授权后将经核验的发行目录连同完整工坊页面（描述、必需项目与 DLC 依赖）上传到 Steam；可用同一记录续传 |
-| `rimworld-art` | 行走图、可选 Blender 共享机体、交互试穿、普通美术、渲染对位与视觉验收 |
+| `rimworld-art` | 人物立绘、叙事者插图、行走图、可选 Blender 共享机体、交互试穿、普通美术、渲染对位与视觉验收 |
 | `rimworld-sound` | 音效设计、材质与尺度、制作/剪辑、动画同步、循环、响度与 SoundDef 契约 |
 
 ## 安装
@@ -190,6 +190,8 @@ python <当前rimworld-debug目录>/scripts/content_load.py check --root <mod根
 每次增量完成后交付并等待新需求。要求中止某部分时保存停止位置与遗留项；再次继续时核对实际文件和证据。项目文档不替代真实实现，来源/版本变化会使相关证据失效。
 
 ## 工具与资源准备
+
+画叙事者、角色立绘或封面人物时，`rimworld-art` 支持[分阶段绘制](skills/rimworld-art/references/character-illustration.md)。可以直接说“画一张叙事者半身像，右手抓住对侧披风，按模组装备画到第四步灰阶稿就停”，确认后再说“沿用这张稿，只参考新图的色彩做现代赛璐璐上色，先不给披风加特效”。
 
 制作或修改行走图时，只有游戏中仅显示一个朝向的行走图免问 Blender。多方向行走图即使只改一张侧面图，`rimworld-art` 也会先询问本批要直接画 2D 还是用 [Blender 灰模](skills/rimworld-art/references/blender-sprites.md)。已指定方式就不重复询问。两种方式都必须用成稿[检查整组方向一致性](skills/rimworld-art/references/gfx-batch.md#多方向行走图必查)。
 

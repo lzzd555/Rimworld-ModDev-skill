@@ -176,6 +176,7 @@ class PluginStructureTest(unittest.TestCase):
         expected = {
             "apparel-alignment.md",
             "blender-sprites.md",
+            "character-illustration.md",
             "render-space.md",
             "image-sources.md",
             "gfx-batch.md",
@@ -188,6 +189,7 @@ class PluginStructureTest(unittest.TestCase):
         )
         skill = (art / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("(references/blender-sprites.md)", skill)
+        self.assertIn("(references/character-illustration.md)", skill)
         apparel = (art / "references/apparel-alignment.md").read_text(
             encoding="utf-8"
         )
